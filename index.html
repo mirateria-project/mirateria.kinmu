@@ -26,6 +26,7 @@ button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(
 .d.on small{color:var(--ac);font-weight:700}
 .d.bn{box-shadow:inset 0 -3px 0 #e8a33d}
 .d.pd{outline:2px solid #d9534f;outline-offset:-2px}
+.d.nxd{opacity:.5}
 .d.pd small b{color:#d9534f}
 .d.tdy{box-shadow:inset 0 0 0 4px #ffd400,0 0 0 1px #b88a00}
 .d.tdy.bn{box-shadow:inset 0 -3px 0 #e8a33d,inset 0 0 0 4px #ffd400,0 0 0 1px #b88a00}
@@ -150,7 +151,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </div>
 <div class="bar"><i id="bar"></i></div>
 <div class="n" id="nxt"></div>
-<div class="n" id="pdi" style="margin-top:4px;font-weight:700"></div>
+<div class="n" id="pdi" style="margin-top:4px;font-weight:700;white-space:pre-line"></div>
 <div class="row np" style="margin-top:8px">
 時給<input id="wg" type="number" value="300" min="0" step="10" style="width:80px">円
 <input id="hd" type="hidden" value="5">
@@ -214,19 +215,19 @@ const nv=N[key()]||'';$('nt').value=nv;$('ntp').textContent=nv?'📝 備考\n'+n
 let h=W.map((w,i)=>`<div class="h ${i==0?'su':i==6?'sa':''}">${w}</div>`).join('');
 for(let i=0;i<f;i++)h+='<div class="d e"></div>';
 for(let d=1;d<=n;d++){const w=(f+d-1)%7,o=on.includes(d),bb=o&&bs.includes(d);
-const ii=o?info(tsel(),d,+$('hd').value||0):null,pp=PD[key()]===d,tdy=(Y===now.getFullYear()&&M===now.getMonth()&&d===now.getDate());const hl=holN(Y,M,d);h+=`<div class="d ${o?'on':''} ${bb?'bn':''} ${pp?'pd':''} ${tdy?'tdy':''} ${hl?'hol':''} ${w==0?'su':w==6?'sa':''}" data-d="${d}"><span>${d}${hl?'<i class="hn">'+holS(hl)+'</i>':''}</span><small>${o?'出勤'+(bb?'🍱':''):'休'}${ii&&ii.c?'<br>〜'+fm(ii.e):''}${pp?'<br><b>💴支給</b>':''}</small></div>`}
+const ii=o?info(tsel(),d,+$('hd').value||0):null,pp=PD[key()]===d,nxd=PD[key()]&&d>PD[key()],tdy=(Y===now.getFullYear()&&M===now.getMonth()&&d===now.getDate());const hl=holN(Y,M,d);h+=`<div class="d ${o?'on':''} ${bb?'bn':''} ${pp?'pd':''} ${nxd?'nxd':''} ${tdy?'tdy':''} ${hl?'hol':''} ${w==0?'su':w==6?'sa':''}" data-d="${d}"><span>${d}${hl?'<i class="hn">'+holS(hl)+'</i>':''}</span><small>${o?'出勤'+(bb?'🍱':''):'休'}${ii&&ii.c?'<br>〜'+fm(ii.e):''}${pp?'<br><b>💴支給</b>':''}</small></div>`}
 $('cal').innerHTML=h;
 {const hs=Array.from({length:n},(_,i)=>i+1).filter(d=>holN(Y,M,d));$('holi').innerHTML=hs.length?'🎌 今月の祝日：'+hs.map(d=>(M+1)+'/'+d+' '+holN(Y,M,d)).join('、'):''}
-const c=on.length,wg=+$('wg').value||0,th=sumH(on,d=>info(tsel(),d,+$('hd').value||0)),pay=Math.round(th*wg),b=bonusOf(c);
-$('cnt').textContent=c+'日';$('hrs').textContent=Math.round(th*100)/100+'時間';$('pay').textContent=yen(pay);$('bon').textContent=yen(b);const bp=+$('bp').value||0,bd=bs.length*bp;$('bc').textContent=bs.length;$('bd').textContent='-'+yen(bd);$('sub').textContent=yen(pay+b);$('tot').textContent=yen(pay+b-bd);celeb(pay+b-bd);
+const RR=calc(Y,M),c=RR.c,th=RR.th,pay=RR.pay,b=RR.b;
+$('cnt').textContent=c+'日';$('hrs').textContent=Math.round(th*100)/100+'時間';$('pay').textContent=yen(pay);$('bon').textContent=yen(b);const bd=RR.bd;$('bc').textContent=RR.bn;$('bd').textContent='-'+yen(bd);$('sub').textContent=yen(pay+b);$('tot').textContent=yen(pay+b-bd);celeb(pay+b-bd);
 $('bar').style.width=Math.min(100,c/20*100)+'%';
-{const pd=PD[key()];$('pdi').textContent=pd?'💴 工賃支給日：'+(M+1)+'/'+pd+'（'+W[new Date(Y,M,pd).getDay()]+'）':''}
+{const pd=PD[key()];$('pdi').textContent=(pd?'💴 工賃支給日（締め日）：'+(M+1)+'/'+pd+'（'+W[new Date(Y,M,pd).getDay()]+'）\n':'')+'📅 集計期間：'+pdStr(Y,M)}
 $('nxt').textContent=nxtMsg(c);
-$('lst').innerHTML='<tr><th>日付</th><th>曜日</th><th>時間</th><th>弁当</th></tr>'+[...on].sort((a,b)=>a-b).map(d=>`<tr><td>${M+1}/${d}</td><td>${W[new Date(Y,M,d).getDay()]}</td><td>${(()=>{const i=info(tsel(),d,+$('hd').value||0);return fm(i.s)+'〜'+fm(i.e)+'（'+Math.round(i.h*100)/100+'時間分）'})()}</td><td>${bs.includes(d)?'🍱':'-'}</td></tr>`).join('')||'';
+$('lst').innerHTML='<tr><th>日付</th><th>曜日</th><th>時間</th><th>弁当</th></tr>'+RR.pl.map(x=>`<tr><td>${x.m+1}/${x.d}</td><td>${W[new Date(x.y,x.m,x.d).getDay()]}</td><td>${fm(x.i.s)+'〜'+fm(x.i.e)+'（'+Math.round(x.i.h*100)/100+'時間分）'}</td><td>${x.bn?'🍱':'-'}</td></tr>`).join('')||'';
 }
 $('cal').onclick=e=>{const t=e.target.closest('.d[data-d]');if(!t)return;const d=+t.dataset.d,a=sel(),i=a.indexOf(d);
 if(mode==4){if(PD[key()]===d){delete PD[key()];$('mh').textContent=(M+1)+'/'+d+' の工賃支給日を解除しました'}else{PD[key()]=d;$('mh').textContent='💴 '+(M+1)+'/'+d+' を工賃支給日にしました'}}else if(mode==3){if(i<0)return;const t=tsel(),s=$('ts').value,e=$('te').value;if(!s||!e||tm(e)<=tm(s)){alert('退勤は出勤より後の時間にしてください');return}const v=t[d];if(v&&typeof v==='object'&&v.s===s&&v.e===e){delete t[d];$('mh').textContent=(M+1)+'/'+d+' を標準に戻しました'}else{t[d]={s,e};const q=info(t,d,0);$('mh').textContent='✅ '+(M+1)+'/'+d+' を '+s+'〜'+e+'（'+Math.round(q.h*100)/100+'時間分）にしました'}}else if(mode==2){if(i<0)return;const b=bsel(),j=b.indexOf(d);j<0?b.push(d):b.splice(j,1)}else{i<0?a.push(d):a.splice(i,1)}save();render()};
-const HELP={1:'② 日付をタップ → 出勤の日になります（もう一度タップで休みに戻る）',2:'② 出勤の日をタップ → お弁当ありになります（もう一度タップでなし）。出勤していない日は押せません',4:'② 工賃が支給される日をタップ → 💴マークが付きます（その月に1日。もう一度タップで解除。休みの日でもOK）',3:'② 出勤の日をタップ → その日だけ下の出勤・退勤時間になります（もう一度タップで標準に戻る）。まるめ方は下の設定で変えられます'};
+const HELP={1:'② 日付をタップ → 出勤の日になります（もう一度タップで休みに戻る）',2:'② 出勤の日をタップ → お弁当ありになります（もう一度タップでなし）。出勤していない日は押せません',4:'② 工賃が支給される日をタップ → 💴マークが付きます。この日が締め日になり、次の日からは翌月分に数えます（その月に1日。もう一度タップで解除。休みの日でもOK）',3:'② 出勤の日をタップ → その日だけ下の出勤・退勤時間になります（もう一度タップで標準に戻る）。まるめ方は下の設定で変えられます'};
 const setm=v=>{mode=v;$('mh').textContent=HELP[v];$('m1').className=v==1?'p':'';$('m2').className=v==2?'p':'';$('m3').className=v==3?'p':'';$('m4').className=v==4?'p':''};
 $('m1').onclick=()=>setm(1);$('m2').onclick=()=>setm(2);$('m3').onclick=()=>setm(3);$('m4').onclick=()=>setm(4);
 $('tall').onclick=()=>{const s=$('ts').value,e=$('te').value,t=tsel();if(!s||!e||tm(e)<=tm(s)){alert('退勤は出勤より後の時間にしてください');return}sel().forEach(d=>{t[d]={s,e}});save();render()};
@@ -242,7 +243,12 @@ $('nt').oninput=()=>{const v=$('nt').value;if(v.trim())N[key()]=v;else delete N[
 ['wg','hd','bp','d1','a1','d2','a2'].forEach(k=>$(k).oninput=()=>{save();render()});
 ['rm','ru','rs'].forEach(k=>{const el=$(k);el.dataset.p=el.value;el.onchange=()=>{if(confirm('まるめ設定を変えると、これまで入力した月の時間・金額の計算も変わります。変えますか？')){el.dataset.p=el.value;save();render()}else el.value=el.dataset.p}});
 
-const calc=(y,m)=>{const k=y+'-'+(m+1),on=[...(S[k]||[])].sort((a,b)=>a-b),bs=(B[k]||[]).filter(d=>on.includes(d)),t=T[k]||{},hd=+$('hd').value||0,wg=+$('wg').value||0,bp=+$('bp').value||0;const ti=d=>info(t,d,hd),hf=d=>ti(d).h;const th=sumH(on,ti),c=on.length,b=bonusOf(c),pay=Math.round(th*wg),bd=bs.length*bp;return{on,bs,hf,ti,c,th,pay,b,bd,tot:pay+b-bd}};
+const period=(y,m)=>{/* 工賃日締め：前の月の工賃日の翌日〜この月の工賃日。工賃日が無い月は月末まで */const pv=new Date(y,m-1,1),py=pv.getFullYear(),pm=pv.getMonth(),ppd=PD[py+'-'+(pm+1)],pd=PD[y+'-'+(m+1)],n=new Date(y,m+1,0).getDate(),out=[];
+ if(ppd){const pn=new Date(py,pm+1,0).getDate();for(let d=ppd+1;d<=pn;d++)out.push([py,pm,d])}const e=pd||n;for(let d=1;d<=e;d++)out.push([y,m,d]);return out};
+const pdStr=(y,m)=>{const p=period(y,m);if(!p.length)return'';const a=p[0],z=p[p.length-1];return (a[1]+1)+'/'+a[2]+'〜'+(z[1]+1)+'/'+z[2]};
+const calc=(y,m)=>{const k=y+'-'+(m+1),on=[...(S[k]||[])].sort((a,b)=>a-b),bs=(B[k]||[]).filter(d=>on.includes(d)),t=T[k]||{},hd=+$('hd').value||0,wg=+$('wg').value||0,bp=+$('bp').value||0;const ti=d=>info(t,d,hd),hf=d=>ti(d).h;
+ const pl=period(y,m).filter(([yy,mm,d])=>(S[yy+'-'+(mm+1)]||[]).includes(d)).map(([yy,mm,d])=>{const kk=yy+'-'+(mm+1);return{y:yy,m:mm,d,i:info(T[kk]||{},d,hd),bn:(B[kk]||[]).includes(d)}});
+ const th=sumH(pl,x=>x.i),c=pl.length,b=bonusOf(c),pay=Math.round(th*wg),bn=pl.filter(x=>x.bn).length,bd=bn*bp;return{on,bs,hf,ti,pl,bn,c,th,pay,b,bd,tot:pay+b-bd}};
 let HN=6,HY=now.getFullYear();
 function renderHome(){
 let rows='',yt=0,yc=0,yh=0;
@@ -343,10 +349,11 @@ function drawMonth(P,y,m){
  if(P.y>MG){P.add();x=P.x}
  font(x,44,1);x.fillStyle='#1e4aa8';x.fillText(TTL()+'　'+y+'年'+(m+1)+'月',x0,P.y);P.y+=66;
  x.fillStyle='#1e4aa8';x.fillRect(x0,P.y,cw,4);P.y+=22;
- const items=[['出勤予定日数',r.c+'日'],['合計時間',Math.round(r.th*100)/100+'時間'],['工賃の目安',yen(r.pay)],['出勤ボーナス',yen(r.b)],['弁当（'+r.bs.length+'食）','-'+yen(r.bd)],['合計（工賃+ボーナス）',yen(r.pay+r.b)]];
+ const items=[['出勤予定日数',r.c+'日'],['合計時間',Math.round(r.th*100)/100+'時間'],['工賃の目安',yen(r.pay)],['出勤ボーナス',yen(r.b)],['弁当（'+r.bn+'食）','-'+yen(r.bd)],['合計（工賃+ボーナス）',yen(r.pay+r.b)]];
  const bw=(cw-20)/2;items.forEach((it,i)=>{const bx=x0+(i%2)*(bw+20),by=P.y+Math.floor(i/2)*84;x.fillStyle='#f2f2ee';x.fillRect(bx,by,bw,72);font(x,22,0);x.fillStyle='#666';x.fillText(it[0],bx+14,by+8);font(x,32,1);x.fillStyle='#222';x.fillText(it[1],bx+14,by+34)});
  P.y+=84*3;x.fillStyle='#dff2e9';x.fillRect(x0,P.y,cw,80);font(x,24,0);x.fillStyle='#2f8f6b';x.fillText('差引 手取り見込み',x0+14,P.y+10);font(x,40,1);x.fillText(yen(r.tot),x0+14,P.y+36);
- if(pd){font(x,26,1);x.fillStyle='#d9534f';x.textAlign='right';x.fillText('💴 工賃支給日 '+(m+1)+'/'+pd+'（'+W[new Date(y,m,pd).getDay()]+'）',x0+cw-14,P.y+44);x.textAlign='left'}
+ if(pd){font(x,26,1);x.fillStyle='#d9534f';x.textAlign='right';x.fillText('💴 工賃支給日（締め日） '+(m+1)+'/'+pd+'（'+W[new Date(y,m,pd).getDay()]+'）',x0+cw-14,P.y+14);x.textAlign='left'}
+ font(x,22,1);x.fillStyle='#2f8f6b';x.textAlign='right';x.fillText('集計期間 '+pdStr(y,m),x0+cw-14,P.y+50);x.textAlign='left';
  P.y+=104;
  const n=new Date(y,m+1,0).getDate(),f=new Date(y,m,1).getDay(),rows=Math.ceil((f+n)/7),cl=cw/7,ch=86;
  P.need(40+rows*ch);x=P.x;
@@ -358,11 +365,11 @@ function drawMonth(P,y,m){
   if(pd===d){font(x,18,1);x.fillStyle='#d9534f';x.fillText('💴支給',cx+cl-82,cy+10)}}
  P.y+=rows*ch+30;
  {const hs=[];for(let d=1;d<=n;d++)if(holN(y,m,d))hs.push((m+1)+'/'+d+' '+holN(y,m,d));if(hs.length){P.need(44);x=P.x;font(x,22,1);x.fillStyle='#d9534f';x.fillText('🎌 今月の祝日：'+hs.join('、'),x0,P.y);P.y+=44}}
- if(r.on.length){P.need(90);x=P.x;font(x,28,1);x.fillStyle='#222';x.fillText('出勤予定日一覧',x0,P.y);P.y+=46;
+ if(r.pl.length){P.need(90);x=P.x;font(x,28,1);x.fillStyle='#222';x.fillText('出勤予定日一覧',x0,P.y);P.y+=46;
   const cols=[0,180,290,cw-120],hd=['日付','曜日','時間','弁当'];
   const head=()=>{x=P.x;x.fillStyle='#eef1f8';x.fillRect(x0,P.y,cw,40);font(x,22,1);x.fillStyle='#333';hd.forEach((h,i)=>x.fillText(h,x0+10+cols[i],P.y+9));P.y+=40};head();
-  r.on.forEach(d=>{if(P.y+38>PH-MG){P.add();head()}x=P.x;const i=r.ti(d);font(x,22,0);x.fillStyle='#222';
-   [(m+1)+'/'+d,W[new Date(y,m,d).getDay()],fm(i.s)+'〜'+fm(i.e)+'（'+Math.round(i.h*100)/100+'時間分）',r.bs.includes(d)?'🍱':'-'].forEach((t,j)=>x.fillText(t,x0+10+cols[j],P.y+8));
+  r.pl.forEach(q=>{if(P.y+38>PH-MG){P.add();head()}x=P.x;const i=q.i;font(x,22,0);x.fillStyle='#222';
+   [(q.m+1)+'/'+q.d,W[new Date(q.y,q.m,q.d).getDay()],fm(i.s)+'〜'+fm(i.e)+'（'+Math.round(i.h*100)/100+'時間分）',q.bn?'🍱':'-'].forEach((t,j)=>x.fillText(t,x0+10+cols[j],P.y+8));
    x.fillStyle='#ddd';x.fillRect(x0,P.y+37,cw,1);P.y+=38})}
  if(nt.trim()){P.y+=24;P.need(90);x=P.x;font(x,28,1);x.fillStyle='#222';x.fillText('📝 備考',x0,P.y);P.y+=44;font(x,22,0);
   wrap(x,nt,cw-20).forEach(l=>{if(P.y+32>PH-MG){P.add();font(P.x,22,0)}P.x.fillStyle='#222';P.x.fillText(l,x0+10,P.y);P.y+=32})}
@@ -473,7 +480,7 @@ $('ssm').onclick=e=>{if(e.target.id==='ssm')$('ssm').style.display='none'};
 })();
 </script>
 
-<div style="text-align:center;font-size:12px;color:var(--sub);margin:8px 0 24px">Version 1.8.3 (2026-11-05)</div>
+<div style="text-align:center;font-size:12px;color:var(--sub);margin:8px 0 24px">Version 1.9.0 (2026-12-15)</div>
 <script>
 (function(){try{var ed=document.getElementById('ed');if(ed&&window.MutationObserver)new MutationObserver(function(){setTimeout(function(){dispatchEvent(new Event('resize'))},50)}).observe(ed,{attributes:true,attributeFilter:['style']})}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}catch(e){}})();
